@@ -3,7 +3,7 @@
 NyxOS is a NixOS distribution built around the Nyx desktop and applications. This
 repository holds the distribution flake: NixOS modules, Home Manager defaults and host
 definitions. Nyx applications stay in their own repositories and are packaged by
-[nyx-packages](https://github.com/nyxos-project/nyx-packages).
+[nyx-packages](https://github.com/design-nexus/nyx-packages).
 
 Version: **NyxOS 0.1.0** ([VERSION](VERSION)), on NixOS 26.05. The version is what
 `/etc/os-release`, Settings, Recovery, the boot menus and the live USB
@@ -45,7 +45,7 @@ release-readiness audit.
 - `stable`: the last known-good state (`known-good/<n>` tags, signed). Its `flake.lock`
   pins nyx-packages to the commit that nyx-packages' own `stable` branch points at:
   `scripts/promote-stable` moves both branches together, only to commits with a
-  successful CI run, and only forward. Follow it with `github:nyxos-project/nyxos/stable`.
+  successful CI run, and only forward. Follow it with `github:design-nexus/nyxos/stable`.
   `stable` is always a commit of `main`, so its `flake.nix` names nyx-packages' `main`
   like `main`'s does; pins change on `main` and reach `stable` by promotion, never by a
   `nix flake update` on `stable`.
@@ -64,7 +64,7 @@ preferences change live; system settings are built and switched to (see below).
 
 ## System services
 
-From [nyx-system](https://github.com/nyxos-project/nyx-system):
+From [nyx-system](https://github.com/design-nexus/nyx-system):
 
 - **Nyx System Manager**: a root D-Bus service, started on demand, for Settings, Welcome,
   Store, the `nyx` command and recovery tools. Typed changes only, each kind authorized

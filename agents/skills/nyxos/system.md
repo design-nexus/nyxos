@@ -16,7 +16,7 @@ Read this before changing anything that applies to the whole computer.
 └── secrets/                # root only: logins for mounts and the like. Never read out
 ```
 
-- `flake/flake.nix` takes NyxOS as an input (`github:nyxos-project/nyxos/stable`, or
+- `flake/flake.nix` takes NyxOS as an input (`github:design-nexus/nyxos/stable`, or
   `/testing`, the release channel) and builds `nixosConfigurations.<host>` through
   `nyxos.lib.mkSystem` from `hardware-configuration.nix` and `host.nix`.
 - `host.nix` is what the installer wrote for this machine: user name, disks, encryption,

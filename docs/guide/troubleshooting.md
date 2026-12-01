@@ -63,5 +63,5 @@ journalctl -b -1                  # the previous start
 nyx update history                # updates and their results
 ```
 
-When you report a problem (<https://github.com/nyxos-project/nyxos/issues>), include the
+When you report a problem (<https://github.com/design-nexus/nyxos/issues>), include the
 NyxOS version (Settings › About), what you did, and the relevant log lines.

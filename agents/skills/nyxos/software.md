@@ -32,7 +32,7 @@ package from the system's channel. Find names with `nyx search TERM`.
 The curated list Welcome and the Store offer, with presets. An item can bring nixpkgs
 packages, a Nyx app, a Flatpak, a flake for the user's profile, services and groups at once.
 Each says who it's for: "for you" (the person's profile, from
-`github:nyxos-project/nyxos/<channel>`) or "for everyone" (the System Manager, one
+`github:design-nexus/nyxos/<channel>`) or "for everyone" (the System Manager, one
 rebuild).
 
 ```bash

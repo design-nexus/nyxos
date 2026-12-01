@@ -29,4 +29,4 @@ has been confirmed on a real machine.
 | Suspend and hibernate | Configured (the installer sets up a swap file for hibernating). Untested. |
 
 If you try NyxOS on your computer, reports of what works and what doesn't help:
-<https://github.com/nyxos-project/nyxos/issues>.
+<https://github.com/design-nexus/nyxos/issues>.

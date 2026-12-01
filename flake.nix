@@ -10,7 +10,7 @@
     };
 
     nyx-packages = {
-      url = "github:nyxos-project/nyx-packages";
+      url = "github:design-nexus/nyx-packages";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -128,7 +128,7 @@
         pins = import ./pkgs/tools/pins.nix { inherit (nixpkgs) lib; };
       };
 
-      # What people install for themselves (`nix profile add github:nyxos-project/nyxos/
+      # What people install for themselves (`nix profile add github:design-nexus/nyxos/
       # CHANNEL#NAME`, as the catalog and `nyx install` do): the channel's nixpkgs, its tool
       # pins and its standalone Nyx apps, so a profile matches the channel and comes from
       # the same caches. `nix profile upgrade` moves it to the channel's head.
