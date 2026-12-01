@@ -210,7 +210,10 @@ bezier = "almostLinear"
 
 [[animations]]
 leaf = "workspaces"
-enabled = false
+enabled = true
+speed = 6
+bezier = "easeOutQuint"
+style = "slide"
 
 # Touchpad gestures. `action` is one of Hyprland's; `workspace` focuses one (m-1, m+1);
 # `exec` runs a command. One with `app` is there only when that Nyx app is enabled
