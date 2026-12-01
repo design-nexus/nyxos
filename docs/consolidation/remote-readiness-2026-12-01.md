@@ -20,7 +20,7 @@
 |-------|--------|
 | Lid closed + AC | Current logind: `HandleLidSwitch=suspend`, `HandleLidSwitchExternalPower` empty (defaults). SSH `nyx-system power …` → **AccessDenied** without interactive polkit. Helper: `~/bin/nyxos-remote-dev-enable.sh` on Nocturne (run in GUI session). |
 | Reboot survival | Not exercised yet (reboot needs auth). Procedure below. |
-| Moonlight pairing | Sunshine running; complete pairing from Hades Moonlight to `nocturne` / `100.73.228.9` (web UI typically `https://nocturne:47990`). Portal RemoteDesktop interface missing — Wayland wlgrab path in use; verify stream quality after pairing. |
+| Moonlight pairing | **Blocked:** user Sunshine starts then crashes/hangs without `xdg-desktop-portal` RemoteDesktop; no listen on 47990. Needs portal package or NixOS `services.sunshine` + polkit host edit. SSH/Tailscale remain primary remote path. |
 | System Sunshine module | No NyxOS module yet; user-service approach used to avoid root host.nix edits without polkit. |
 
 ## Rollback / recovery
