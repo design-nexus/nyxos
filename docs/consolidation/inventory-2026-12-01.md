@@ -2,7 +2,7 @@
 
 Generated: 2026-12-01T14:03:04-06:00
 
-## nyxos-project repos
+## design-nexus repos
 - nyx-packages private=false archived=false updated=2026-11-12T16:11:49Z default=main
 - nyxos private=false archived=false updated=2026-11-12T16:14:36Z default=main
 - nyx-greeter private=false archived=false updated=2026-11-12T06:17:41Z default=main
@@ -130,16 +130,16 @@ Generated: 2026-12-01T14:03:04-06:00
 - nyx-control-center: https://github.com/design-nexus/nyx-control-center.git
 - nyx-core: https://github.com/design-nexus/nyx-core.git
 - nyx-design: https://github.com/design-nexus/nyx-design.git
-- nyx-desktop-widgets: https://github.com/nyxos-project/nyx-desktop-widgets.git
+- nyx-desktop-widgets: https://github.com/design-nexus/nyx-desktop-widgets.git
 - nyx-dock: https://github.com/design-nexus/nyx-dock.git
 - nyx-files: https://github.com/design-nexus/nyx-files.git
 - nyx-fonts: https://github.com/design-nexus/nyx-fonts.git
 - nyx-git: https://github.com/design-nexus/nyx-git.git
 - nyx-glimpse: https://github.com/design-nexus/nyx-glimpse.git
-- nyx-greeter: https://github.com/nyxos-project/nyx-greeter.git
+- nyx-greeter: https://github.com/design-nexus/nyx-greeter.git
 - nyx-home: https://github.com/design-nexus/nyx-home.git
-- nyx-hyprland: https://github.com/nyxos-project/nyx-hyprland.git
-- nyx-installer: https://github.com/nyxos-project/nyx-installer.git
+- nyx-hyprland: https://github.com/design-nexus/nyx-hyprland.git
+- nyx-installer: https://github.com/design-nexus/nyx-installer.git
 - nyx-lyra: https://github.com/design-nexus/nyx-lyra.git
 - nyx-mail: https://github.com/design-nexus/nyx-mail.git
 - nyx-maps: https://github.com/design-nexus/nyx-maps.git
@@ -151,30 +151,30 @@ Generated: 2026-12-01T14:03:04-06:00
 - nyx-notes: https://github.com/design-nexus/nyx-notes.git
 - nyx-notification-center: https://github.com/design-nexus/nyx-notification-center.git
 - nyx-office: https://github.com/design-nexus/nyx-office.git
-- nyxos: git@github.com:nyxos-project/nyxos.git
-- nyx-packages: https://github.com/nyxos-project/nyx-packages.git
+- nyxos: git@github.com:design-nexus/nyxos.git
+- nyx-packages: https://github.com/design-nexus/nyx-packages.git
 - nyx-passwords: https://github.com/design-nexus/nyx-passwords.git
 - nyx-pdf: https://github.com/design-nexus/nyx-pdf.git
 - nyx-photos: https://github.com/design-nexus/nyx-photos.git
-- nyx-plugin-index: https://github.com/nyxos-project/nyx-plugin-index.git
-- nyx-plymouth: https://github.com/nyxos-project/nyx-plymouth.git
+- nyx-plugin-index: https://github.com/design-nexus/nyx-plugin-index.git
+- nyx-plymouth: https://github.com/design-nexus/nyx-plymouth.git
 - nyx-pulse: https://github.com/design-nexus/nyx-pulse.git
 - nyx-reminders: https://github.com/design-nexus/nyx-reminders.git
 - nyx-settings: https://github.com/design-nexus/nyx-settings.git
 - nyx-share: https://github.com/design-nexus/nyx-share.git
-- nyx-shell: https://github.com/nyxos-project/nyx-shell.git
+- nyx-shell: https://github.com/design-nexus/nyx-shell.git
 - nyx-store: https://github.com/design-nexus/nyx-store.git
 - nyx-switcher: https://github.com/design-nexus/nyx-switcher.git
-- nyx-system: https://github.com/nyxos-project/nyx-system.git
+- nyx-system: https://github.com/design-nexus/nyx-system.git
 - nyx-theater: https://github.com/design-nexus/nyx-theater.git
 - nyx-themes: https://github.com/design-nexus/nyx-themes.git
 - nyx-torrents: https://github.com/design-nexus/nyx-torrents.git
 - nyx-transfer: https://github.com/design-nexus/nyx-transfer.git
 - nyx-voice: https://github.com/design-nexus/nyx-voice.git
-- nyx-wallpapers: https://github.com/nyxos-project/nyx-wallpapers.git
+- nyx-wallpapers: https://github.com/design-nexus/nyx-wallpapers.git
 - nyx-weather: https://github.com/design-nexus/nyx-weather.git
-- nyx-welcome: https://github.com/nyxos-project/nyx-welcome.git
-- nyxos: git@github.com:nyxos-project/nyxos.git
+- nyx-welcome: https://github.com/design-nexus/nyx-welcome.git
+- nyxos: git@github.com:design-nexus/nyxos.git
 - umbra-icons: https://github.com/nyx-legacy/umbra-icons.git
 - vellum-icons: https://github.com/nyx-legacy/vellum-icons.git
 
@@ -183,12 +183,12 @@ Generated: 2026-12-01T14:03:04-06:00
 8:      url = "github:oxalica/rust-overlay";
 15:      url = "github:archledger/irlume/v0.16.0";
 20:      url = "github:GunduLabs/gaze/v0.5.2";
-33:      url = "github:nyxos-project/nyx-hyprland";
+33:      url = "github:design-nexus/nyx-hyprland";
 41:      url = "github:design-nexus/nyx";
 45:      url = "github:design-nexus/nyx-core";
 49:      url = "github:design-nexus/nyx-design";
-53:      url = "github:nyxos-project/nyx-plymouth";
-57:      url = "github:nyxos-project/nyx-greeter";
+53:      url = "github:design-nexus/nyx-plymouth";
+57:      url = "github:design-nexus/nyx-greeter";
 61:      url = "github:design-nexus/nyx-accounts";
 65:      url = "github:design-nexus/nyx-fonts";
 69:      url = "github:design-nexus/nyx-notepad";
@@ -236,13 +236,13 @@ Generated: 2026-12-01T14:03:04-06:00
 237:      url = "github:design-nexus/nyx-biometrics";
 241:      url = "github:design-nexus/nyx-settings";
 245:      url = "github:design-nexus/nyx-store";
-249:      url = "github:nyxos-project/nyx-wallpapers";
-253:      url = "github:nyxos-project/nyx-system";
+249:      url = "github:design-nexus/nyx-wallpapers";
+253:      url = "github:design-nexus/nyx-system";
 257:      url = "github:design-nexus/nyx-switcher";
-261:      url = "github:nyxos-project/nyx-shell";
-265:      url = "github:nyxos-project/nyx-desktop-widgets";
-269:      url = "github:nyxos-project/nyx-welcome";
-273:      url = "github:nyxos-project/nyx-installer";
+261:      url = "github:design-nexus/nyx-shell";
+265:      url = "github:design-nexus/nyx-desktop-widgets";
+269:      url = "github:design-nexus/nyx-welcome";
+273:      url = "github:design-nexus/nyx-installer";
 277:      url = "github:design-nexus/umbra-icons";
 283:      url = "github:bjarneo/flux/v0.19.1";
 
