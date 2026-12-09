@@ -55,9 +55,11 @@ in
     config.credential.helper = lib.mkDefault (lib.getExe credentialHelper);
   };
 
+  environment.systemPackages = [ askpass ];
+
   programs.ssh = {
     startAgent = lib.mkDefault true;
     enableAskPassword = lib.mkDefault true;
-    askPassword = lib.mkDefault (lib.getExe askpass);
+    askPassword = lib.mkDefault "/run/current-system/sw/bin/nyx-askpass";
   };
 }
