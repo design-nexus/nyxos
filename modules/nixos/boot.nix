@@ -6,6 +6,7 @@
   config,
   lib,
   inputs,
+  pkgs,
   ...
 }:
 let
@@ -158,6 +159,11 @@ in
           autoEnrollKeys.enable = true;
         };
       };
+      # limine-install.py writes every generation expanded; tidy it after each install so only
+      # the newest Default and Recovery show, with older generations in a collapsed folder.
+      system.activationScripts.nyxLimineMenu = ''
+        ${pkgs.python3}/bin/python3 ${./limine-menu.py} ${config.boot.loader.efi.efiSysMountPoint}/limine/limine.conf
+      '';
     })
 
     (lib.mkIf (cfg.loader == "systemd-boot") {
