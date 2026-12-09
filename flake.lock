@@ -965,11 +965,11 @@
     "nyx-greeter": {
       "flake": false,
       "locked": {
-        "lastModified": 1796830643,
-        "narHash": "sha256-Y+DO7OoE0CY1pqX1Y7pA51kYdQouFEmlo3NJDi8v1gI=",
+        "lastModified": 1796831111,
+        "narHash": "sha256-C3bhCfVJc+QEJCizLHt/G0qthPgpEXQVWHZJ9kY8TOg=",
         "owner": "design-nexus",
         "repo": "nyx-greeter",
-        "rev": "ebe040101aa467bc56883905e64e4e9b45cf8d1a",
+        "rev": "64071a30fb2f13e444d62022f86b9339aa581858",
         "type": "github"
       },
       "original": {
@@ -1259,11 +1259,11 @@
         "umbra-icons": "umbra-icons"
       },
       "locked": {
-        "lastModified": 1796830654,
-        "narHash": "sha256-8W5/ZheVkBjcO5SomPahzj/WCBMifa66uBqwfkk7hPM=",
+        "lastModified": 1796831547,
+        "narHash": "sha256-PWkAH91uULN4dtwGEdkwk2dg0rthe7n8mPtLtewU5G4=",
         "owner": "design-nexus",
         "repo": "nyx-packages",
-        "rev": "6a88aa86d867b7d9d884f26c24c17ed25a5b9fa4",
+        "rev": "e6b498251eb0dfe4949f97fcf41a6dea00786d02",
         "type": "github"
       },
       "original": {
