@@ -117,6 +117,19 @@ let
     ${brightnessctl} "$@"
     nyx-control-center --refresh brightness >/dev/null 2>&1 || true
   '';
+  touchpadToggle = pkgs.writeShellScript "nyx-touchpad-toggle" ''
+    state="''${XDG_RUNTIME_DIR:-/tmp}/nyx-touchpad-disabled"
+    if [ -f "$state" ]; then
+      rm -f "$state"
+      val=true
+    else
+      touch "$state"
+      val=false
+    fi
+    hyprctl devices -j | ${pkgs.jq}/bin/jq -r '.mice[].name | select(test("touchpad"; "i"))' | while IFS= read -r dev; do
+      hyprctl keyword "device[$dev]:enabled" "$val" >/dev/null
+    done
+  '';
   playerctl = "${pkgs.playerctl}/bin/playerctl";
 in
 {
@@ -142,6 +155,13 @@ in
 
     for workspace = 1, ${toString (defaults.workspaces.persistent or 0)} do
       hl.workspace_rule({ workspace = tostring(workspace), persistent = true })
+    end
+
+    -- Bars and docks never pop over a fullscreen window (overlay surfaces still do).
+    if hl.get_config("layers.allow_new_top_layers_over_existing_fullscreen") ~= nil then
+      hl.config({ layers = { allow_new_top_layers_over_existing_fullscreen = false } })
+    elseif hl.get_config("misc.allow_new_top_layers_over_existing_fullscreen") ~= nil then
+      hl.config({ misc = { allow_new_top_layers_over_existing_fullscreen = false } })
     end
 
     -- A fullscreen app gets a workspace of its own (nyx-hyprland's patch).
@@ -180,6 +200,38 @@ in
     hl.bind("SUPER + CTRL + ALT + S", hl.dsp.exec_cmd([[sh -c 'pkill -x orca || exec orca --replace']]), { description = "Screen reader" })
     hl.bind("SUPER + SHIFT + CTRL + A", launch("nyx agent"), { description = "Coding agent" })
     hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd("sh -c 'uwsm app -- gtk-launch \"$(xdg-settings get default-web-browser)\"'"), { description = "Browser" })
+
+    -- Universal copy, paste, cut and select all. Terminals take Ctrl+Shift for copy and
+    -- paste, so they're tagged. Key down, then up 50 ms later: one send_shortcut can leave
+    -- the synthetic key stuck. Sent to the focused surface, so panels get it too.
+    hl.window_rule({
+      name = "nyx-terminal-tag",
+      match = { class = "^(foot|footclient|org\\.codeberg\\.dnkl\\.foot|Alacritty|kitty|com\\.mitchellh\\.ghostty|org\\.wezfurlong\\.wezterm)$" },
+      tag = "+terminal",
+    })
+    local function send_shortcut_once(mods, key)
+      return function()
+        hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+        hl.timer(function()
+          hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+        end, { timeout = 50, type = "oneshot" })
+      end
+    end
+    local function universal_shortcut(mods, key, terminal_mods)
+      return function()
+        local window = hl.get_active_window()
+        for _, tag in ipairs(window and window.tags or {}) do
+          if tag:gsub("%*$", "") == "terminal" then
+            return send_shortcut_once(terminal_mods, key)()
+          end
+        end
+        send_shortcut_once(mods, key)()
+      end
+    end
+    hl.bind("SUPER + A", send_shortcut_once("CTRL", "A"), { description = "Select all" })
+    hl.bind("SUPER + C", universal_shortcut("CTRL", "C", "CTRL SHIFT"), { description = "Universal copy" })
+    hl.bind("SUPER + V", universal_shortcut("CTRL", "V", "CTRL SHIFT"), { description = "Universal paste" })
+    hl.bind("SUPER + X", send_shortcut_once("CTRL", "X"), { description = "Universal cut" })
 
     for _, d in ipairs({ { "LEFT", "l", "left" }, { "RIGHT", "r", "right" }, { "UP", "u", "up" }, { "DOWN", "d", "down" } }) do
       hl.bind("SUPER + " .. d[1], hl.dsp.focus({ direction = d[2] }), { description = "Focus on " .. d[3] .. " window" })
@@ -247,6 +299,9 @@ in
     hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("${brightness} -e4 -n2 set 5%-"), { locked = true, repeating = true, description = "Brightness down" })
     hl.bind("ALT + XF86MonBrightnessUp", hl.dsp.exec_cmd("${brightness} -n2 set 1%+"), { locked = true, repeating = true, description = "Brightness up precise" })
     hl.bind("ALT + XF86MonBrightnessDown", hl.dsp.exec_cmd("${brightness} -n2 set 1%-"), { locked = true, repeating = true, description = "Brightness down precise" })
+    hl.bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd("${brightness} -d '*::kbd_backlight' set +1"), { locked = true, repeating = true, description = "Keyboard brightness up" })
+    hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("${brightness} -d '*::kbd_backlight' set 1-"), { locked = true, repeating = true, description = "Keyboard brightness down" })
+    hl.bind("XF86TouchpadToggle", hl.dsp.exec_cmd("${touchpadToggle}"), { description = "Toggle touchpad" })
     hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("${playerctl} play-pause"), { locked = true, description = "Play" })
     hl.bind("XF86AudioPause", hl.dsp.exec_cmd("${playerctl} play-pause"), { locked = true, description = "Pause" })
     hl.bind("XF86AudioNext", hl.dsp.exec_cmd("${playerctl} next"), { locked = true, description = "Next track" })
@@ -404,6 +459,18 @@ in
     if nyx_activity then
       nyx_activity:close()
       dofile((os.getenv("HOME") or "") .. "/.config/hypr/activity.lua")
+    end
+  ''
+  # Extension snippets (e.g. ~/.config/hypr/extensions/asus.lua), loaded before user.lua.
+  + ''
+
+    local nyx_ext_dir = (os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")) .. "/hypr/extensions"
+    local nyx_ext_pipe = io.popen('ls -1 "' .. nyx_ext_dir .. '"/*.lua 2>/dev/null')
+    if nyx_ext_pipe then
+      for file in nyx_ext_pipe:lines() do
+        pcall(dofile, file)
+      end
+      nyx_ext_pipe:close()
     end
   ''
   # The user's own Hyprland settings, for hand edits; NyxOS never writes this file.

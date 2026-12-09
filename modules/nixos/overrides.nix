@@ -79,12 +79,13 @@ in
 
   options.nyxos.signinStyle = lib.mkOption {
     type = lib.types.enum [
+      "halo"
       "circular"
       "cyberpunk"
       "minimal"
       "edge"
     ];
-    default = "circular";
+    default = "halo";
     description = ''
       The sign-in animation for a fingerprint, a face or a security key: the login
       screen's, and every user's lock screen's until they choose their own.
@@ -161,8 +162,14 @@ in
         };
       })
     ];
+    # ExpressVPN's daemon and its `expressvpn` command.
+    services.expressvpn.enable = service "expressvpn";
 
-    nyxos.unfree = unfree;
+    # Turning on a VPN service whose app is unfree accepts its licence (the catalog says so).
+    nyxos.unfree =
+      unfree
+      ++ lib.optional (services.nordvpn or false) "nordvpn"
+      ++ lib.optional (services.expressvpn or false) "expressvpn";
 
     # What the System Manager detected, and the driver choices made for it.
     nyxos.hardware = lib.mkIf (hw != { }) {
@@ -178,6 +185,8 @@ in
     # face, fingerprint and security-key sign-in, from Settings › Sign-in & Security.
     nyx = lib.mkMerge [
       (lib.mapAttrs (_: on: { enable = over on; }) (o.nyxApps or { }))
+      # NordVPN's daemon and app (unfree; its users are the nordvpn group's members).
+      { nordvpn.enable = service "nordvpn"; }
       (lib.mkIf (o ? biometrics) {
         biometrics = {
           enable = over o.biometrics.enable;
