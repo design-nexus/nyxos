@@ -17,11 +17,22 @@ nyx history               past installs, removals and updates
 nyx clean                 delete old versions to free disk space
 nyx icons …               theme launcher icons (nyx icons --help)
 nyx share FILE…           share through the Share Sheet
+nyx bar …                 bar layout & options (nyx bar --help)
 nyx display virtual …     split a wide screen into virtual monitors (nyx display --help)
 nyx plugin …              bar plugins: list, add, configure, update… (nyx plugin help)
 nyx system …              the system: settings, packages for everyone, update, rollback
                           (nyx system help)
 nyx service NAME on|off   system services NyxOS manages (nyx system services)
+nyx config …              unified settings, history, rollback, export & profiles
+nyx sync …                encrypted multi-device settings sync (nyx system help)
+nyx automation …          declarative workflows & timers (nyx system help)
+nyx info [TOPIC…]         live system telemetry snapshot
+nyx health                system & user health overview
+nyx diagnostics [UNIT]    journal errors, crashes & update diagnostics
+nyx keep-awake on|off|status
+                          inhibit idle sleep
+nyx taildrop-receive on|off|status
+                          receive Taildrop files into ~/Downloads
 nyx agent [ARGS…]         start your default coding agent (nyx agent help)
 nyx apps                  what Nyx apps can do from here (nyx apps help APP)
 nyx APP [ACTION] [ARGS…]  an app's action: nyx notes create "Ideas", nyx music jazz
@@ -200,7 +211,7 @@ agent() {
 
 # ----- Nyx apps' actions (nyx-actions) -----
 
-builtins="install add remove uninstall update upgrade list search run shell rollback history clean icons share display system service agent agents plugin plugins apps completion help"
+builtins="install add remove uninstall update upgrade list search run shell rollback history clean icons share bar display system service config sync automation info health diagnostics keep-awake taildrop-receive agent agents plugin plugins apps completion help"
 
 apps() {
   command -v nyx-actions >/dev/null || { echo "nyx-actions isn't installed on this system." >&2; exit 1; }
@@ -311,11 +322,16 @@ case ${1:-} in
     exec nix-collect-garbage -d "$@" ;;
   icons)
     shift
+    command -v nyx-icons >/dev/null || { echo "nyx-icons isn't installed on this system." >&2; exit 1; }
     exec nyx-icons "$@" ;;
   share)
     shift
     command -v nyx-share >/dev/null || { echo "Share isn't installed on this system." >&2; exit 1; }
     exec nyx-share "$@" ;;
+  bar)
+    shift
+    command -v nyx-bar >/dev/null || { echo "Nyx Bar isn't installed on this system." >&2; exit 1; }
+    exec nyx-bar "$@" ;;
   display)
     shift
     command -v nyx-display >/dev/null || { echo "nyx display comes with Nyx Settings, which isn't installed on this system." >&2; exit 1; }
@@ -328,6 +344,38 @@ case ${1:-} in
     shift
     command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
     exec nyx-system service "$@" ;;
+  config)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system config "$@" ;;
+  sync)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system sync "$@" ;;
+  automation)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system automation "$@" ;;
+  info)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system info "$@" ;;
+  health)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system health "$@" ;;
+  diagnostics)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system diagnostics "$@" ;;
+  keep-awake)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system keep-awake "$@" ;;
+  taildrop-receive)
+    shift
+    command -v nyx-system >/dev/null || { echo "The Nyx System Manager isn't installed on this system." >&2; exit 1; }
+    exec nyx-system taildrop-receive "$@" ;;
   agent | agents)
     shift
     agent "$@" ;;

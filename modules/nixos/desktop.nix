@@ -69,10 +69,6 @@ in
     # without it each https:// request fails quietly.
     services.gnome.glib-networking.enable = true;
     # The desktop's location service (Wi-Fi looked up at beacondb), for apps installed
-    # per user too: without it Maps can only guess from the IP address, and only when
-    # its settings allow that (NYX-APP-MAPS-002).
-    services.geoclue2.enable = lib.mkDefault true;
-
     # Videos open in Media Player (Theater is for media servers and claims no file types).
     # When Media Player isn't installed the default is skipped and any other player is used.
     xdg.mime.defaultApplications = lib.genAttrs [
@@ -177,7 +173,17 @@ in
       # The components (the bar, dock, Control Center…) are files in the system profile,
       # not part of this unit: restart when they change, else a switch leaves the old QML
       # running.
-      restartTriggers = [ config.system.path ];
+      restartTriggers = lib.concatLists [
+        (lib.optional config.nyx.shell.enable nyxPkgs.nyx-shell)
+        (lib.optional config.nyx.bar.enable nyxPkgs.nyx-bar)
+        (lib.optional config.nyx.dock.enable nyxPkgs.nyx-dock)
+        (lib.optional config.nyx.control-center.enable nyxPkgs.nyx-control-center)
+        (lib.optional config.nyx.glimpse.enable nyxPkgs.nyx-glimpse)
+        (lib.optional config.nyx.desktop-widgets.enable nyxPkgs.nyx-desktop-widgets)
+        (lib.optional config.nyx.agents.enable nyxPkgs.nyx-agents)
+        (lib.optional config.nyx.assistant.enable nyxPkgs.nyx-assistant)
+        (lib.optional config.nyx.themes.enable nyxPkgs.nyx-theme)
+      ];
     };
 
     environment.sessionVariables.NIXOS_OZONE_WL = "1";

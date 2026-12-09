@@ -16,10 +16,15 @@ in
 
   config = lib.mkIf cfg.enable {
     # The boot partition holds the boot entries and systemd-boot's random seed.
-    fileSystems."/boot".options = lib.mkIf config.boot.loader.systemd-boot.enable [
-      "fmask=0077"
-      "dmask=0077"
-    ];
+    fileSystems."/boot".options = lib.mkIf
+      (
+        (config.boot.loader.systemd-boot.enable || config.boot.loader.limine.efiSupport)
+        && (config.fileSystems."/boot".fsType or "") == "vfat"
+      )
+      [
+        "fmask=0077"
+        "dmask=0077"
+      ];
 
     # Only administrators run sudo at all. (Nix trusts only root, NixOS's default: a
     # trusted user could become root without a password.)
@@ -51,6 +56,11 @@ in
       "net.ipv4.conf.all.accept_source_route" = harden 0;
       "net.ipv6.conf.all.accept_source_route" = harden 0;
       "net.ipv4.tcp_syncookies" = harden 1;
+      # Loose reverse-path filtering works with Tailscale/WireGuard policy routing.
+      "net.ipv4.conf.all.rp_filter" = lib.mkDefault 2;
+      "net.ipv4.conf.default.rp_filter" = lib.mkDefault 2;
+      "net.ipv4.icmp_ignore_bogus_error_responses" = lib.mkDefault 1;
+      "kernel.unprivileged_bpf_disabled" = lib.mkDefault 1;
     };
 
     # Network protocols a desktop doesn't use, with a history of kernel bugs.

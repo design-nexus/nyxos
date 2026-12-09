@@ -95,17 +95,24 @@ in
 
       hardware.bluetooth.enable = lib.mkDefault cfg.bluetooth;
 
-      # Power: profiles (Settings' Power), the battery, the screen's brightness, and
-      # Intel's thermal management.
+      # Power: profiles (Settings' Power), the battery, the screen's brightness, ambient
+      # light sensors, and Intel's thermal management.
       services.power-profiles-daemon.enable = lib.mkDefault true;
       services.upower.enable = lib.mkDefault true;
+      hardware.sensor.iio.enable = lib.mkDefault (cfg.battery && physical);
       services.thermald.enable = lib.mkDefault (cfg.cpu == "intel" && physical);
       environment.systemPackages = [ pkgs.brightnessctl ];
 
-      hardware.graphics.extraPackages = lib.optionals (has "intel") [
-        pkgs.intel-media-driver
-        pkgs.vpl-gpu-rt
-      ];
+      hardware.graphics.enable32Bit = lib.mkDefault true;
+      hardware.graphics.extraPackages =
+        lib.optionals (has "intel") [
+          pkgs.intel-media-driver
+          pkgs.vpl-gpu-rt
+        ]
+        ++ lib.optionals nvidia [ pkgs.nvidia-vaapi-driver ];
+      environment.sessionVariables = lib.mkIf (has "intel" && !(nvidia && !offload)) {
+        LIBVA_DRIVER_NAME = lib.mkDefault "iHD";
+      };
       hardware.amdgpu.initrd.enable = lib.mkDefault (has "amd");
     }
 

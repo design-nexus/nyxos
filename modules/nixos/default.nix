@@ -25,6 +25,7 @@ in
     ./toolchains.nix
     ./overrides.nix
     ./recovery.nix
+    ./secrets.nix
     ./snapshots.nix
     ./security.nix
     ./hardware.nix

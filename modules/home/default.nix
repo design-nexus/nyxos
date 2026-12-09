@@ -15,7 +15,6 @@
     ./herdr.nix
     ./hyprland.nix
     ./lock.nix
-    ./power.nix
   ];
 
   # The system theme's colours, for what's built before nyx-themed writes the user's own.

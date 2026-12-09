@@ -14,11 +14,17 @@ in
         "nix-command"
         "flakes"
       ];
-      auto-optimise-store = true;
+      stalled-download-timeout = lib.mkDefault 60;
+      connect-timeout = lib.mkDefault 10;
+      min-free = lib.mkDefault (5 * 1024 * 1024 * 1024);
+      max-free = lib.mkDefault (15 * 1024 * 1024 * 1024);
       # Nyx packages built by CI.
       extra-substituters = [ "https://nyxos.cachix.org" ];
       extra-trusted-public-keys = [ "nyxos.cachix.org-1:Kq51mQ7B9BhkeatzFfCiIkz6FoeaRFkLFtpkK2iJMPQ=" ];
     };
+    optimise.automatic = lib.mkDefault true;
+    daemonCPUSchedPolicy = lib.mkDefault "idle";
+    daemonIOSchedClass = lib.mkDefault "idle";
     registry.nixpkgs.flake = inputs.nixpkgs;
     nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
     gc = {
@@ -28,16 +34,27 @@ in
     };
   };
 
+  services.journald.extraConfig = lib.mkDefault "SystemMaxUse=500M";
+
+  systemd.oomd = {
+    enable = lib.mkDefault true;
+    enableRootSlice = lib.mkDefault true;
+    enableUserSlices = lib.mkDefault true;
+  };
+
   # Compressed swap in RAM, so a memory spike slows things down instead of
   # triggering the OOM killer.
   zramSwap.enable = lib.mkDefault true;
+  boot.kernel.sysctl = {
+    "vm.swappiness" = lib.mkDefault 180;
+    "vm.page-cluster" = lib.mkDefault 0;
+    "vm.watermark_boost_factor" = lib.mkDefault 0;
+    "vm.watermark_scale_factor" = lib.mkDefault 125;
+  };
 
   # Freed blocks go back to the SSD (and to a VM's host) every week; the installer's
   # host.nix lets them through LUKS (allowDiscards).
   services.fstrim.enable = lib.mkDefault true;
-
-  # Older generations stay bootable from the boot menu.
-  boot.loader.systemd-boot.configurationLimit = lib.mkDefault 20;
 
   time.timeZone = lib.mkDefault "America/Chicago";
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
@@ -74,8 +91,4 @@ in
     ];
     openssh.authorizedKeys.keys = user.authorizedKeys;
   };
-
-  # Configuration layers: distribution defaults live in this flake, system overrides
-  # under /etc/nyxos/overrides, user settings under ~/.config/nyx.
-  systemd.tmpfiles.rules = [ "d /etc/nyxos/overrides 0755 root root -" ];
 }

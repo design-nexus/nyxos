@@ -40,7 +40,7 @@ in
     (lib.mkIf cfg.enable {
       specialisation.recovery.configuration = {
         system.nixos.tags = [ "recovery" ];
-        boot.kernelParams = [ "nyx.recovery=1" ];
+        boot.kernelParams = lib.mkForce [ "nyx.recovery=1" ];
         boot.plymouth.enable = lib.mkForce false;
         # No desktop and no network: what's on this computer is enough.
         services.greetd.enable = lib.mkForce false;

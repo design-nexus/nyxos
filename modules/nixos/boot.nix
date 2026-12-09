@@ -145,5 +145,9 @@ in
         };
       };
     })
+
+    (lib.mkIf (cfg.loader == "systemd-boot") {
+      boot.loader.systemd-boot.configurationLimit = lib.mkDefault 20;
+    })
   ];
 }

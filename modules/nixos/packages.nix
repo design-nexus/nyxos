@@ -44,7 +44,6 @@ in
     eza
     fd
     file
-    git
     helix
     jq
     pciutils
@@ -54,7 +53,6 @@ in
     usbutils
     wget
 
-    grim
     wl-clipboard
   ];
 }

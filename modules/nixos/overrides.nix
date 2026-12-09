@@ -139,7 +139,10 @@ in
     virtualisation.podman.enable = service "podman";
     # Rootless Podman's Docker-compatible socket for each user, which Nyx Containers and
     # other Docker tools connect to (the unit comes with Podman).
-    systemd.user.sockets.podman.wantedBy = lib.mkIf (services.podman or false) [ "sockets.target" ];
+    systemd.user.sockets.podman = lib.mkIf (services.podman or false) {
+      wantedBy = [ "sockets.target" ];
+      unitConfig.ConditionUser = "!@system";
+    };
     virtualisation.incus.enable = service "incus";
     # Incus's firewall rules need nftables.
     networking.nftables.enable = lib.mkIf (services.incus or false) (over true);
@@ -148,6 +151,16 @@ in
     # Mullvad's daemon, with its app (the window and the `mullvad` command Settings signs in with).
     services.mullvad-vpn.enable = service "mullvad";
     services.mullvad-vpn.package = lib.mkIf (services.mullvad or false) pkgs.mullvad-vpn;
+    services.tor = lib.mkMerge [
+      { enable = service "tor"; }
+      (lib.mkIf ((o.torBridges or [ ]) != [ ]) {
+        settings = {
+          UseBridges = over true;
+          ClientTransportPlugin = over "obfs4 exec ${pkgs.obfs4}/bin/obfs4proxy";
+          Bridge = over o.torBridges;
+        };
+      })
+    ];
 
     nyxos.unfree = unfree;
 
@@ -210,10 +223,48 @@ in
       allowedUDPPorts = firewall.udp or [ ];
     };
 
+    networking.nftables = lib.mkIf (firewall.vpnKillswitch or false) {
+      enable = over true;
+      tables.nyx_vpn_killswitch = {
+        family = "inet";
+        content = ''
+          chain output {
+            type filter hook output priority 0; policy drop;
+            oifname "lo" accept
+            ct state established,related accept
+            udp dport { 67-68, 546-547 } accept
+            icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+            meta mark != 0 accept
+            udp dport { 51820, 41641, 1194 } accept
+            tcp dport { 443, 1194 } meta skuid { "root", "openvpn" } accept
+            ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } accept
+            ip6 daddr { fe80::/10, fc00::/7 } accept
+            oifname { "tun*", "wg*", "tailscale*" } accept
+          }
+        '';
+      };
+    };
+
     services.logind.settings.Login = lib.mapAttrs (_: over) (power.login or { });
     systemd.sleep.settings.Sleep.HibernateDelaySec = lib.mkIf (power ? hibernateDelay) (
       over power.hibernateDelay
     );
+    services.udev.extraRules = lib.mkIf (power ? chargeLimit) ''
+      ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="${toString power.chargeLimit}"
+    '';
+    systemd.services.nyx-charge-limit = lib.mkIf (power ? chargeLimit) {
+      description = "Apply battery charge limit";
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        for f in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+          [ -w "$f" ] && printf '%s\n' "${toString power.chargeLimit}" > "$f" || true
+        done
+      '';
+    };
 
     nyxos.theme = {
       system = theme "system";

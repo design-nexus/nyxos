@@ -1,11 +1,11 @@
 # Git and SSH sign-in without a terminal (NYX-APP-GIT-001). Nyx Git, editors and other
 # apps run git with terminal prompts off, so a fresh account needs somewhere to keep
 # passwords and tokens and a window to ask for them:
-# - HTTPS: git's libsecret helper keeps what was typed in the Secret Service (GNOME
-#   Keyring), so it's asked for once.
+# - HTTPS: git's libsecret helper keeps what was typed in the Secret Service (oo7),
+#   so it's asked for once.
 # - Prompts: SSH_ASKPASS, which git also uses for its own username and password
 #   prompts, opens a small window with git's or ssh's question.
-# - SSH keys: GNOME Keyring's agent (gcr-ssh-agent) holds them and asks for a key's
+# - SSH keys: GCR's SSH agent (gcr-ssh-agent) holds them and asks for a key's
 #   passphrase in its own window.
 {
   lib,
@@ -67,8 +67,17 @@ in
     enable = lib.mkDefault true;
     config.credential.helper = lib.mkDefault (lib.getExe credentialHelper);
   };
-  # The Secret Service the helper keeps passwords in, and the SSH agent.
-  services.gnome.gnome-keyring.enable = lib.mkDefault true;
+  # SSH agent (Secret Service is provided by oo7 in secrets.nix).
+  services.gnome.gcr-ssh-agent.enable = lib.mkDefault true;
+  services.dbus.packages = lib.mkIf config.services.gnome.gcr-ssh-agent.enable [ pkgs.gcr ];
+  systemd.user.services.gcr-ssh-agent = lib.mkIf config.services.gnome.gcr-ssh-agent.enable {
+    overrideStrategy = "asDropin";
+    unitConfig.ConditionUser = "!@system";
+  };
+  systemd.user.sockets.gcr-ssh-agent = lib.mkIf config.services.gnome.gcr-ssh-agent.enable {
+    overrideStrategy = "asDropin";
+    unitConfig.ConditionUser = "!@system";
+  };
 
   programs.ssh = {
     enableAskPassword = lib.mkDefault true;
