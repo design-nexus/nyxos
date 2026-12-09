@@ -25,13 +25,14 @@ let
       ${greeter}/share/nyx-greeter/hyprland.lua > $out
   '';
   greeterLauncher = pkgs.writeShellScript "nyx-greeter-launch" ''
-    printf '\033[?25l\033[2J\033[H' 2>/dev/null || true
     exec ${pkgs.systemd}/bin/systemd-cat -t nyx-greeter -- \
       ${lib.getExe' config.programs.hyprland.package "start-hyprland"} -- --config ${greeterSession}
   '';
   sessionLauncher = pkgs.writeShellScript "nyx-session-launch" ''
-    printf '\033[?25l\033[2J\033[H' 2>/dev/null || true
     exec ${pkgs.systemd}/bin/systemd-cat -t nyx-session -- ${session}
+  '';
+  sessionExec = pkgs.writeShellScriptBin "nyx-session-exec" ''
+    exec ${pkgs.systemd}/bin/systemd-cat -t nyx-session -- "$@"
   '';
 in
 {
@@ -178,6 +179,7 @@ in
       # Night light: Settings' page, the Control Center's tile and the Assistant start it
       # and set its temperature through hyprctl.
       pkgs.hyprsunset
+      sessionExec
     ];
     # Every account's default; a choice in Settings (the user's own dconf) wins, and
     # `gsettings reset` goes back to these. Inter is the suite's font (the Nyx themes'

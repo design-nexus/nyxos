@@ -81,6 +81,7 @@ in
         "systemd.show_status=false"
         "vt.global_cursor_default=0"
         "systemd.tty.term.console=dumb"
+        "console=tty3"
       ];
       # Keep Plymouth's last frame on KMS until Hyprland modesets its first frame.
       systemd.services.plymouth-quit = lib.mkIf config.boot.plymouth.enable {
