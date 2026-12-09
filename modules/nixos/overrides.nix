@@ -146,7 +146,7 @@ in
     };
     virtualisation.incus.enable = service "incus";
     # Incus's firewall rules need nftables.
-    networking.nftables.enable = lib.mkIf (services.incus or false) (over true);
+    networking.nftables.enable = lib.mkIf ((services.incus or false) || (firewall.vpnKillswitch or false)) (over true);
     virtualisation.libvirtd.enable = service "libvirtd";
     services.ollama.enable = service "ollama";
     # Mullvad's daemon, with its app (the window and the `mullvad` command Settings signs in with).
@@ -232,10 +232,8 @@ in
       allowedUDPPorts = firewall.udp or [ ];
     };
 
-    networking.nftables = lib.mkIf (firewall.vpnKillswitch or false) {
-      enable = over true;
-      tables.nyx_vpn_killswitch = {
-        family = "inet";
+    networking.nftables.tables.nyx_vpn_killswitch = lib.mkIf (firewall.vpnKillswitch or false) {
+      family = "inet";
         content = ''
           chain output {
             type filter hook output priority 0; policy drop;
@@ -251,7 +249,6 @@ in
             oifname { "tun*", "wg*", "tailscale*" } accept
           }
         '';
-      };
     };
 
     services.logind.settings.Login = lib.mapAttrs (_: over) (power.login or { });

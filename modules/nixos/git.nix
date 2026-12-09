@@ -9,6 +9,7 @@
 #   passphrase in its own window.
 {
   lib,
+  config,
   pkgs,
   ...
 }:
