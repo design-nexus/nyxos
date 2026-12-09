@@ -24,6 +24,15 @@ let
       -e 's|^hl.env("XCURSOR_SIZE", "24")$|&\nhl.env("XCURSOR_PATH", "/run/current-system/sw/share/icons")|' \
       ${greeter}/share/nyx-greeter/hyprland.lua > $out
   '';
+  greeterLauncher = pkgs.writeShellScript "nyx-greeter-launch" ''
+    printf '\033[?25l\033[2J\033[H' 2>/dev/null || true
+    exec ${pkgs.systemd}/bin/systemd-cat -t nyx-greeter -- \
+      ${lib.getExe' config.programs.hyprland.package "start-hyprland"} -- --config ${greeterSession}
+  '';
+  sessionLauncher = pkgs.writeShellScript "nyx-session-launch" ''
+    printf '\033[?25l\033[2J\033[H' 2>/dev/null || true
+    exec ${pkgs.systemd}/bin/systemd-cat -t nyx-session -- ${session}
+  '';
 in
 {
   options.nyxos.desktop.autoLogin = lib.mkEnableOption "logging the primary user straight into Hyprland at boot";
@@ -245,12 +254,17 @@ in
       enable = true;
       settings = {
         # start-hyprland is the watchdog Hyprland expects (it warns on screen without it).
-        default_session.command = "${lib.getExe' config.programs.hyprland.package "start-hyprland"} -- --config ${greeterSession}";
+        default_session.command = "${greeterLauncher}";
         initial_session = lib.mkIf cfg.autoLogin {
           user = config.nyxos.user.name;
-          command = session;
+          command = "${sessionLauncher}";
         };
       };
+    };
+    systemd.services.greetd.serviceConfig = {
+      Type = lib.mkForce "simple";
+      StandardOutput = "journal";
+      StandardError = "journal";
     };
   };
 }

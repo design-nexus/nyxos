@@ -69,17 +69,26 @@ in
         ];
         theme = config.nyxos.theme.boot;
       };
-      boot.consoleLogLevel = lib.mkDefault 3;
+      boot.consoleLogLevel = lib.mkDefault 0;
       boot.initrd.verbose = lib.mkDefault false;
+      boot.initrd.systemd.enable = lib.mkDefault true;
       boot.kernelParams = [
         "quiet"
         "splash"
-        "rd.udev.log_level=3"
-        "udev.log_priority=3"
+        "rd.udev.log_level=0"
+        "udev.log_priority=0"
         "rd.systemd.show_status=false"
         "systemd.show_status=false"
         "vt.global_cursor_default=0"
+        "systemd.tty.term.console=dumb"
       ];
+      # Keep Plymouth's last frame on KMS until Hyprland modesets its first frame.
+      systemd.services.plymouth-quit = lib.mkIf config.boot.plymouth.enable {
+        serviceConfig.ExecStart = lib.mkForce [
+          ""
+          "-${config.boot.plymouth.package}/bin/plymouth quit --retain-splash"
+        ];
+      };
     }
 
     (lib.mkIf (cfg.loader == "limine") {
