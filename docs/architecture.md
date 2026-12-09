@@ -8,9 +8,9 @@ trusted with what. Component designs live in their own repositories (linked belo
 
 | Repository | What it holds |
 | --- | --- |
-| [nyxos](https://github.com/nyxos-project/nyxos) (this one) | The distribution flake: NixOS modules (`modules/nixos`), Home Manager defaults (`modules/home`), the live USB (`iso`), the development VM (`hosts/incus-dev`), the `nyx` command (`pkgs/nyx-cli`) and the pinned coding agents and tools (`pkgs/tools`) |
-| [nyx-packages](https://github.com/nyxos-project/nyx-packages) | Every Nyx package and its NixOS module (`nyx.<app>.enable`), the forks and newer libraries NyxOS needs ahead of nixpkgs, and CI checks (Hyprland's tests, Files' VM tests, overrides, the CUDA worker) |
-| [nyx-system](https://github.com/nyxos-project/nyx-system) | The Nyx System Manager, the software catalog (`crates/nyx-catalog/catalog.toml`) and the update engine |
+| [nyxos](https://github.com/design-nexus/nyxos) (this one) | The distribution flake: NixOS modules (`modules/nixos`), Home Manager defaults (`modules/home`), the live USB (`iso`), the development VM (`hosts/incus-dev`), the `nyx` command (`pkgs/nyx-cli`) and the pinned coding agents and tools (`pkgs/tools`) |
+| [nyx-packages](https://github.com/design-nexus/nyx-packages) | Every Nyx package and its NixOS module (`nyx.<app>.enable`), the forks and newer libraries NyxOS needs ahead of nixpkgs, and CI checks (Hyprland's tests, Files' VM tests, overrides, the CUDA worker) |
+| [nyx-system](https://github.com/design-nexus/nyx-system) | The Nyx System Manager, the software catalog (`crates/nyx-catalog/catalog.toml`) and the update engine |
 | [nyx-hyprland](https://github.com/design-nexus/nyx-hyprland) | Hyprland's patch series, one folder per Hyprland release (`patches/0.57.2`) |
 | App repositories (`design-nexus/nyx-*`) | Each Nyx app, built on the shared crates of nyx-core (desktop, plugins, peers) and nyx-design (theme, widgets) |
 
@@ -92,6 +92,6 @@ requests.
 
 `nyx update` (and Settings › Updates) updates the system to the channel's newest signed
 revision, the user's Nyx apps and tools, and firmware when fwupd is on
-([nyx-system docs/updates.md](https://github.com/nyxos-project/nyx-system/blob/main/docs/updates.md)).
+([nyx-system docs/updates.md](https://github.com/design-nexus/nyx-system/blob/main/docs/updates.md)).
 A failed update leaves the running system as it was; `nyx rollback` or an earlier boot
 entry goes back.

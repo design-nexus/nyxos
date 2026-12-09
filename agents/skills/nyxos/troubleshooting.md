@@ -76,7 +76,7 @@ profile generations (`nix profile wipe-history --older-than 30d`), then
 
 ## Getting help upstream
 
-NyxOS is developed at github.com/nyxos-project (the distribution in `nyxos`, the System
+NyxOS is developed at github.com/design-nexus (the distribution in `nyxos`, the System
 Manager in `nyx-system`, packages in `nyx-packages`); the Nyx apps at
 github.com/design-nexus. Gather the command, its output, `nyx-system generations | tail -3`
 and the logs above before suggesting a report, and let the user file it.

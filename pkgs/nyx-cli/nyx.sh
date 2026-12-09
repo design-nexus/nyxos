@@ -36,14 +36,14 @@ nyx flake, nyx develop…
 EOF
 }
 
-# The system's release channel, as its flake.lock names NyxOS (github:nyxos-project/nyxos/stable),
+# The system's release channel, as its flake.lock names NyxOS (github:design-nexus/nyxos/stable),
 # the one Welcome and the Store install Nyx apps from and System Manager checks.
 channel() {
   local c
   c=$(jq -r '(.root // "root") as $r | .nodes[.nodes[$r].inputs.nyxos].original
       | select(.type == "github") | "github:\(.owner)/\(.repo)" + (if .ref then "/\(.ref)" else "" end)' \
     /etc/nyxos/flake/flake.lock 2>/dev/null) || c=
-  printf '%s' "${c:-github:nyxos-project/nyxos/stable}"
+  printf '%s' "${c:-github:design-nexus/nyxos/stable}"
 }
 
 # firefox → nixpkgs#firefox, nyx-pdf → the Nyx app from the system's channel; flake
@@ -264,7 +264,7 @@ case ${1:-} in
       | ($p | split("-")) as $parts
       | ([$parts | to_entries[] | select(.value | test("^[0-9]")) | .key] | first) as $i
       | (if $i then $parts[$i:] | join("-") else "" end) as $v
-      | ((.value.originalUrl // "") | if test("^github:nyxos-project/nyxos/") then "" else . end) as $s
+      | ((.value.originalUrl // "") | if test("^github:design-nexus/nyxos/") then "" else . end) as $s
       | [$n, (if $v == "" then "-" else $v end), (if $s == "" then "-" else $s end)] | @tsv' |
       while IFS=$'\t' read -r name version source; do
         [[ $source == - ]] && source="" || source="  ($source)"

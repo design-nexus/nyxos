@@ -46,8 +46,8 @@ green() {
           | if $ok then "success" else (.[0].conclusion // .[0].status // "none") end')
   [[ $conclusion == success ]] || die "$1 ${2:0:7} has no successful CI run (latest: $conclusion)"
 }
-green nyxos-project/nyxos "$nyxos"
-green nyxos-project/nyx-packages "$pkgs"
+green design-nexus/nyxos "$nyxos"
+green design-nexus/nyx-packages "$pkgs"
 
 for r in "$repo:$nyxos" "$packages:$pkgs"; do
   dir=${r%%:*} rev=${r#*:}

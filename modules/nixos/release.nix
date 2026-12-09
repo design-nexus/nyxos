@@ -7,7 +7,7 @@
 let
   version = lib.fileContents ../../VERSION;
   codename = lib.fileContents ../../CODENAME;
-  home = "https://github.com/nyxos-project/nyxos";
+  home = "https://github.com/design-nexus/nyxos";
 in
 {
   system.nixos = {

@@ -3,7 +3,7 @@
 
   inputs = {
     # The release channel: stable, or testing for what's next.
-    nyxos.url = "github:nyxos-project/nyxos/stable";
+    nyxos.url = "github:design-nexus/nyxos/stable";
 
     # The system settings Settings, Welcome and the Store change (the Nyx System Manager
     # and NyxOS Recovery pass it to each rebuild).
