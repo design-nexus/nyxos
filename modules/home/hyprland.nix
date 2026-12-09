@@ -119,16 +119,34 @@ let
   '';
   touchpadToggle = pkgs.writeShellScript "nyx-touchpad-toggle" ''
     state="''${XDG_RUNTIME_DIR:-/tmp}/nyx-touchpad-disabled"
-    if [ -f "$state" ]; then
-      rm -f "$state"
-      val=true
-    else
-      touch "$state"
-      val=false
-    fi
+    mode="''${1:-toggle}"
+    case "$mode" in
+      on)
+        rm -f "$state"
+        val=true
+        ;;
+      off)
+        touch "$state"
+        val=false
+        ;;
+      *)
+        if [ -f "$state" ]; then
+          rm -f "$state"
+          val=true
+        else
+          touch "$state"
+          val=false
+        fi
+        ;;
+    esac
     hyprctl devices -j | ${pkgs.jq}/bin/jq -r '.mice[].name | select(test("touchpad"; "i"))' | while IFS= read -r dev; do
       hyprctl keyword "device[$dev]:enabled" "$val" >/dev/null
     done
+    if [ "$val" = "true" ]; then
+      nyx-shellctl invoke shell.osd.show '{"icon":"input-touchpad-symbolic","text":"Touchpad on","muted":false}' >/dev/null 2>&1 || true
+    else
+      nyx-shellctl invoke shell.osd.show '{"icon":"touchpad-disabled-symbolic","text":"Touchpad off","muted":true}' >/dev/null 2>&1 || true
+    fi
   '';
   playerctl = "${pkgs.playerctl}/bin/playerctl";
 in
@@ -191,7 +209,7 @@ in
     hl.bind("SUPER + W", hl.dsp.window.close(), { description = "Close window" })
     hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close window" })
     hl.bind("SUPER + J", hl.dsp.layout("togglesplit"), { description = "Toggle window split" })
-    hl.bind("SUPER + P", hl.dsp.window.pseudo(), { description = "Pseudo window" })
+    hl.bind("SUPER + ALT + P", hl.dsp.window.pseudo(), { description = "Pseudo window" })
     hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle window floating/tiling" })
     hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), { description = "Full screen" })
     hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }), { description = "Full width" })
@@ -301,7 +319,9 @@ in
     hl.bind("ALT + XF86MonBrightnessDown", hl.dsp.exec_cmd("${brightness} -n2 set 1%-"), { locked = true, repeating = true, description = "Brightness down precise" })
     hl.bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd("${brightness} -d '*::kbd_backlight' set +1"), { locked = true, repeating = true, description = "Keyboard brightness up" })
     hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("${brightness} -d '*::kbd_backlight' set 1-"), { locked = true, repeating = true, description = "Keyboard brightness down" })
-    hl.bind("XF86TouchpadToggle", hl.dsp.exec_cmd("${touchpadToggle}"), { description = "Toggle touchpad" })
+    hl.bind("XF86TouchpadToggle", hl.dsp.exec_cmd("${touchpadToggle} toggle"), { locked = true, description = "Toggle touchpad" })
+    hl.bind("XF86TouchpadOn", hl.dsp.exec_cmd("${touchpadToggle} on"), { locked = true, description = "Enable touchpad" })
+    hl.bind("XF86TouchpadOff", hl.dsp.exec_cmd("${touchpadToggle} off"), { locked = true, description = "Disable touchpad" })
     hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("${playerctl} play-pause"), { locked = true, description = "Play" })
     hl.bind("XF86AudioPause", hl.dsp.exec_cmd("${playerctl} play-pause"), { locked = true, description = "Pause" })
     hl.bind("XF86AudioNext", hl.dsp.exec_cmd("${playerctl} next"), { locked = true, description = "Next track" })
@@ -338,11 +358,13 @@ in
   ''
   + lib.optionalString (enabled "settings") ''
     hl.bind("SUPER + ALT + Escape", launch("nyx-settings"), { description = "Settings" })
+    hl.bind("SUPER + P", launch("nyx-settings --section displays"), { description = "Displays" })
+    hl.bind("XF86Display", launch("nyx-settings --section displays"), { description = "Displays" })
   ''
   + lib.optionalString (enabled "files") ''
     hl.bind("SUPER + SHIFT + F", launch("nyx-files"), { description = "File manager" })
   ''
-  # Dictation with Nyx Voice: hold F9 (or Right Alt) to talk, Super+Ctrl+X to start and
+  # Dictation with Nyx Voice: hold Right Alt to talk, Super+Ctrl+X to start and
   # stop. The text is typed into the focused window. The release half runs only after
   # its own press, ignores modifiers and doesn't consume the key, as Omarchy's hold binds.
   + lib.optionalString (enabled "voice") ''
@@ -355,7 +377,6 @@ in
       hl.bind(keys, function() held = true; hl.exec_cmd("nyx-voice dictate start") end, press)
       hl.bind(keys, function() if held then held = false; hl.exec_cmd("nyx-voice dictate stop") end end, release)
     end
-    dictation_hold("F9")
     dictation_hold("ALT + Alt_R", { ignore_mods = true })
     hl.bind("SUPER + CTRL + X", hl.dsp.exec_cmd("nyx-voice dictate toggle"), { description = "Toggle dictation" })
   ''
