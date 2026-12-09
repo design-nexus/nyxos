@@ -1259,11 +1259,11 @@
         "umbra-icons": "umbra-icons"
       },
       "locked": {
-        "lastModified": 1796831547,
-        "narHash": "sha256-PWkAH91uULN4dtwGEdkwk2dg0rthe7n8mPtLtewU5G4=",
+        "lastModified": 1796834916,
+        "narHash": "sha256-X9pasBtL3t/evofXEmbpbJJ4jon49fdcpyA3Snel+10=",
         "owner": "design-nexus",
         "repo": "nyx-packages",
-        "rev": "e6b498251eb0dfe4949f97fcf41a6dea00786d02",
+        "rev": "c4435bacdda70c360a78304c2870ad1a92e03f05",
         "type": "github"
       },
       "original": {
@@ -1452,11 +1452,11 @@
     "nyx-system": {
       "flake": false,
       "locked": {
-        "lastModified": 1796812655,
-        "narHash": "sha256-T6iE9MeqjEdnqnGDRcD3vCrnS58+sLtMCvwoz3VUrLA=",
+        "lastModified": 1796834912,
+        "narHash": "sha256-s0qP2jMYdjNTMWkVG9yUNZxNVIzcm4fJnlcktZz6BDc=",
         "owner": "design-nexus",
         "repo": "nyx-system",
-        "rev": "655cd29e63ba2861049eea3fe0e41f1e5133e7fa",
+        "rev": "6f9b6866015bd8380bc5c1c94b666de7100a8c98",
         "type": "github"
       },
       "original": {
