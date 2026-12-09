@@ -76,13 +76,17 @@ in
         "quiet"
         "splash"
         "rd.udev.log_level=0"
+        "udev.log_level=0"
         "udev.log_priority=0"
         "rd.systemd.show_status=false"
         "systemd.show_status=false"
         "vt.global_cursor_default=0"
         "systemd.tty.term.console=dumb"
-        "console=tty3"
       ];
+      boot.initrd.systemd.services.initrd-nixos-activation.serviceConfig = {
+        StandardOutput = lib.mkForce "journal";
+        StandardError = lib.mkForce "journal";
+      };
       # Keep Plymouth's last frame on KMS until Hyprland modesets its first frame.
       systemd.services.plymouth-quit = lib.mkIf config.boot.plymouth.enable {
         serviceConfig.ExecStart = lib.mkForce [

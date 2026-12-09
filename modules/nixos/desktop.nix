@@ -263,10 +263,13 @@ in
         };
       };
     };
-    systemd.services.greetd.serviceConfig = {
-      Type = lib.mkForce "simple";
-      StandardOutput = "journal";
-      StandardError = "journal";
+    systemd.services.greetd = {
+      aliases = [ "display-manager.service" ];
+      serviceConfig = {
+        Type = lib.mkForce "simple";
+        StandardOutput = "journal";
+        StandardError = "journal";
+      };
     };
   };
 }
