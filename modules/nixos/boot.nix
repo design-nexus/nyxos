@@ -83,6 +83,7 @@ in
         "systemd.show_status=false"
         "vt.global_cursor_default=0"
         "systemd.tty.term.console=dumb"
+        "initramfs_async=0"
       ];
       boot.initrd.systemd.services.initrd-nixos-activation.serviceConfig = {
         StandardOutput = lib.mkForce "journal";
@@ -103,6 +104,19 @@ in
       boot.loader.limine = {
         enable = true;
         efiSupport = true;
+        package = lib.mkDefault (
+          pkgs.limine.overrideAttrs (_: {
+            version = "12.9.4";
+            src = pkgs.fetchurl {
+              url = "https://codeberg.org/Limine/Limine/releases/download/v12.9.4/limine-12.9.4.tar.xz";
+              hash = "sha256-C1dkY+yBjQnfXf0n0GzzAovlS9lbEgBwU8wIGMBB9MM=";
+            };
+          })
+        );
+        extraConfig = ''
+          terse: yes
+          verbose: no
+        '';
         maxGenerations = lib.mkDefault 20;
         # As on the live USB (iso/boot-menu.nix): the lock screen's stacked NYX behind the
         # entries, and nothing else but the countdown.
